@@ -1,1 +1,20 @@
-/* You can add global styles to this file, and also import other style files */
+@import url('https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700;900&display=swap');
+
+:root {
+  --bg-color: #d1d5db; /* Lo hice un poco más gris/oscuro para probar */
+  --text-main: #1d1d1f;
+  --glass-bg: rgba(255, 255, 255, 0.85); 
+  --glass-border: rgba(0, 0, 0, 0.1);
+  --primary-accent: #00e34c;
+  --logo-accent: #19d144;
+  --accent-green: #34c759;
+}
+
+body {
+  font-family: 'Roboto', sans-serif;
+  margin: 0;
+  background-color: var(--bg-color);
+  color: var(--text-main);
+  background-image: radial-gradient(#9ca3af 1px, transparent 1px);
+  background-size: 20px 20px;
+}

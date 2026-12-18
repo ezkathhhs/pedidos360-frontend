@@ -1,0 +1,187 @@
+<!-- NAVBAR TIPO APPLE (BLANCO TRANSLÚCIDO) -->
+<header class="glass-navbar">
+  
+  <!-- EXTREMO IZQUIERDO: Menú Hamburguesa -->
+  <div class="nav-left">
+    <div class="hamburger-dropdown">
+      <button class="hamburger-icon">
+        <svg viewBox="0 0 24 24" width="28" height="28" stroke="#1d1d1f" stroke-width="2.5" fill="none" stroke-linecap="round"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
+      </button>
+      <div class="dropdown-content">
+        <div class="dropdown-inner">
+          <a (click)="navegar('inicio')">🏠 Tienda Principal</a>
+          <a (click)="navegar('catalogo')">👾 Catálogo de Juegos</a>
+          <a (click)="navegar('carrito')">🛒 Inventario ({{ cartService.totalCount() }})</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CENTRO ABSOLUTO: Logo Pedidos360 -->
+  <div class="nav-center" (click)="navegar('inicio')">
+    <div class="logo-container">
+      <span class="logo-icon"> ♻️</span>
+      <span class="logo-text">PEDIDOS<strong>360</strong></span>
+    </div>
+  </div>
+
+  <!-- EXTREMO DERECHO: Carrito -> Login -->
+  <div class="nav-right">
+    <button class="btn-cart-modern" (click)="navegar('carrito')">
+      <span class="cart-icon">🛒</span>
+      <span class="cart-text">Carrito</span>
+      @if (cartService.totalCount() > 0) {
+        <span class="cart-badge">{{ cartService.totalCount() }}</span>
+      }
+    </button>
+    
+    <button class="btn-apple-login" (click)="toggleLogin()">
+      {{ isLoggedIn ? 'Cerrar Sesión (' + userName + ')' : 'Iniciar Sesión' }}
+    </button>
+  </div>
+</header>
+
+<!-- CONTENEDOR PRINCIPAL -->
+<main class="main-container">
+  
+  @if (vistaActual === 'inicio') {
+    <section class="hero-banner retro-banner">
+      <div class="banner-content">
+        <h1>Tu Colección. <br><span class="highlight">En Formato Físico.</span></h1>
+        <p>La tienda definitiva de consolas clásicas y videojuegos retro físicos. Impulsada por una arquitectura asíncrona en AWS.</p>
+        <button class="btn-glow" (click)="navegar('catalogo')">Explorar Catálogo (8080)</button>
+      </div>
+    </section>
+
+    <section class="eventos-grid">
+      <div class="evento-card">
+        <div class="card-icon">🎮</div>
+        <h3>Joyas Ocultas</h3>
+        <p>Encuentra cartuchos originales y ediciones selladas con envío garantizado vía RabbitMQ.</p>
+      </div>
+      <div class="evento-card">
+        <div class="card-icon">⚡</div>
+        <h3>Envío Express Arcade</h3>
+        <p>Procesamiento asíncrono. Tu etiqueta de Tracking se genera al instante tras el Checkout.</p>
+      </div>
+    </section>
+  }
+
+  @if (vistaActual === 'catalogo') {
+    <section class="catalogo-section">
+      <div class="section-header">
+        <h2>Inventario Disponible</h2>
+        <span class="badge-microservicio">Conectado a Puerto 8080</span>
+      </div>
+      
+      <div class="productos-grid">
+        <!-- Angular creará una 'glass-card' por cada producto -->
+        @for (prod of productos; track prod.id) {
+          <div class="glass-card">
+            <div class="card-header">
+              <span class="card-icon">{{ prod.icono || '📦' }}</span>
+            </div>
+            <div class="card-body">
+              <h3 class="card-title">{{ prod.nombre }}</h3>
+              <p class="card-desc">{{ prod.descripcion }}</p>
+            </div>
+            <div class="card-footer">
+              <span class="card-price">${{ prod.precio }}</span>
+              <button class="btn-apple-action" (click)="cartService.agregarAlCarrito(prod)">+ Añadir a la colección</button>
+            </div>
+          </div>
+        }
+      </div>
+    </section>
+  }
+
+  @if (vistaActual === 'carrito') {
+    <section class="carrito-section">
+      <h2>Tu Inventario de Compra</h2>
+      @if (cartService.items().length === 0) {
+        <div class="empty-cart">
+          <span class="empty-icon">👻</span>
+          <p>Tu inventario está vacío. ¡Ve a buscar algunas joyas retro!</p>
+        </div>
+      } @else {
+        <div class="carrito-lista">
+          @for (item of cartService.items(); track item.producto.id) {
+            <div class="carrito-row modern-row">
+              <span class="item-name"><strong>{{ item.producto.nombre }}</strong> <span class="item-price">(${{ item.producto.precio }} c/u)</span></span>
+              <div class="qty-controls">
+                <button class="btn-qty" (click)="cartService.disminuirDelCarrito(item.producto.id)">-</button>
+                <span class="qty-number">{{ item.cantidad }}</span>
+                <button class="btn-qty" (click)="cartService.agregarAlCarrito(item.producto)">+</button>
+              </div>
+            </div>
+          }
+        </div>
+
+        <div class="checkout-box modern-checkout">
+          <div class="checkout-header">
+            <h3>Total a pagar:</h3>
+            <h3 class="total-price">${{ cartService.totalPrice() }}</h3>
+          </div>
+          
+          <div class="input-group">
+            <label>Dirección Base (Para Shipping Service 8086):</label>
+            <input type="text" [(ngModel)]="direccionEnvio" placeholder="Ej: Calle Arcade 123, Sector Panitao" />
+          </div>
+          
+          <button class="btn-glow-green" (click)="confirmarCompraYEnvio()">
+            ✅ Procesar Compra y Generar Envío
+          </button>
+        </div>
+      }
+
+      @if (estadoCompra) {
+        <div class="shipping-status-card success-card">
+          <div class="status-header">
+            <span class="status-icon">🚀</span>
+            <h3>Flujo Asíncrono Completado</h3>
+          </div>
+          <ul class="status-list">
+            <li><span class="status-dot green"></span><strong>Gateway/Carrito (8081):</strong> {{ estadoCompra.carritoStatus }}</li>
+            <li><span class="status-dot blue"></span><strong>Orders (8084) + Exchange:</strong> Orden <code>{{ estadoCompra.ordenId }}</code> publicada en RabbitMQ.</li>
+            <li><span class="status-dot purple"></span><strong>Shipping (8086):</strong> Guía de despacho generada: <code class="tracking">{{ estadoCompra.trackingSimulado }}</code></li>
+          </ul>
+        </div>
+      }
+    </section>
+  }
+</main>
+
+<!-- FOOTER TEMÁTICO -->
+  <footer class="modern-footer">
+    <div class="footer-content">
+      <div class="footer-brand">
+        <span class="logo-icon">♻️</span>
+        <span class="logo-text">PEDIDOS<strong>360</strong></span>
+        <p>El paraíso del formato físico, potenciado por AWS y Microservicios.</p>
+      </div>
+      
+      <div class="footer-links">
+        <h4>Navegación</h4>
+        <a (click)="navegar('inicio')">Inicio y Novedades</a>
+        <a (click)="navegar('catalogo')">Catálogo (Puerto 8080)</a>
+        <a (click)="navegar('carrito')">Checkout & Shipping</a>
+      </div>
+      
+      <div class="footer-tech">
+        <h4>Arquitectura AWS</h4>
+        <p>🌐 API Gateway Activo</p>
+        <p>🐇 RabbitMQ Exchange</p>
+        <p>☁️ Microsoft Entra ID</p>
+      </div>
+    </div>
+    
+    <div class="footer-bottom">
+      <p>&copy; 2026 Pedidos360 Cloud Store. Desarrollado para evaluación de arquitectura de software.</p>
+    </div>
+  </footer>
+
+@if (notificacion.tipo) {
+  <div class="toast-notification" [ngClass]="notificacion.tipo">
+    {{ notificacion.mensaje }}
+  </div>
+}
